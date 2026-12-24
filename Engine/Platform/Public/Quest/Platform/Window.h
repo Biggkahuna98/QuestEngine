@@ -40,6 +40,9 @@ namespace Quest
         // Size in pixels
         WindowSize GetSize() const;
 
+        // Get the raw window handle
+        void* GetHandle() const { return m_Handle; }
+
     private:
         explicit Window(void* handle) : m_Handle(handle) {};
 

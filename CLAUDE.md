@@ -14,6 +14,7 @@ Modular C++26 game engine. Engine modules are DLLs, and Vulkan is the graphics A
 - **Sandbox is only the test game.** Any other game should be able to take its place.
 - **Game DLLs should be hot-reloadable.** The engine owns any state that must survive a reload, and nothing may point into a game DLL after it unloads.
 - **The logger is custom, modeled on spdlog.** It has colored console output and sinks, so it can write to the console and a file at once. It uses `std::format`, not fmt. spdlog is temporary and gets removed.
+- **RHI resources use intrusive ref counting, like NVRHI.** `Ref<T>` owns and raw pointers borrow. Command buffers hold refs to the resources they use until the GPU finishes, tracked with a timeline semaphore. There is no general deletion queue. The device is a `std::unique_ptr` and must outlive every resource. Game DLLs must not subclass RHI types.
 
 ## Conventions
 - Each module lives in `Engine/<Module>/` with its own `Public` and `Private` folders.

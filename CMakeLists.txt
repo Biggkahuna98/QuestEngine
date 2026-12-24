@@ -11,6 +11,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Bin)
 
 option(QUEST_STATIC_MODULES "Build engine modules as static libraries" OFF)
+option(ENABLE_DEVELOPER_MODE "Turn on developer checks, such as Vulkan validation" OFF)
+
 set(QUEST_APPLICATION Sandbox CACHE STRING "The application Launch runs by default")
 
 include (CMake/QuestModule.cmake)
@@ -21,7 +23,12 @@ if (WIN32)
 endif()
 find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
 
+# Vulkan
+find_package(Vulkan REQUIRED)
+
 add_subdirectory(Engine/Core)
 add_subdirectory(Engine/Platform)
+add_subdirectory(Engine/RHI)
+add_subdirectory(Engine/VulkanRHI)
 add_subdirectory(Engine/Launch)
 add_subdirectory(${QUEST_APPLICATION})
