@@ -1,0 +1,27 @@
+# Compiled Object files
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lib
+
+# Executables
+*.exe
+*.out
+
+# Directories
+.vs/
+Output/
+ThirdParty/
+.idea/
+.junie/
+Engine/Resources/ShaderCache/
