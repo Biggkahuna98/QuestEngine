@@ -38,3 +38,26 @@ function(quest_add_module NAME)
         VISIBILITY_INLINES_HIDDEN ON
     )
 endfunction()
+
+# quest_add_application(Sandbox DEPENDENCIES ...)
+function(quest_add_application NAME)
+    cmake_parse_arguments(ARG "" "" "DEPENDENCIES" ${ARGN})
+
+    file (GLOB_RECURSE sources CONFIGURE_DEPENDS Private/*.h Private/*.cpp)
+
+    if (QUEST_STATIC_MODULES)
+        add_library(${NAME} STATIC ${sources})
+    else()
+        # MODULE means a library that is only loaded at runtime
+        add_library(${NAME} MODULE ${sources})
+    endif()
+
+    target_include_directories(${NAME} PRIVATE Private)
+    target_link_libraries(${NAME} PRIVATE Quest::Core ${ARG_DEPENDENCIES})
+
+    set_target_properties(${NAME} PROPERTIES
+        PREFIX ""
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+    )
+endfunction()
