@@ -15,6 +15,13 @@ set(QUEST_APPLICATION Sandbox CACHE STRING "The application Launch runs by defau
 
 include (CMake/QuestModule.cmake)
 
+# SDL3
+if (WIN32)
+    set(SDL3_DIR ${CMAKE_SOURCE_DIR}/ThirdParty/Engine/SDL3-3.4.8/cmake)
+endif()
+find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
+
 add_subdirectory(Engine/Core)
+add_subdirectory(Engine/Platform)
 add_subdirectory(Engine/Launch)
 add_subdirectory(${QUEST_APPLICATION})

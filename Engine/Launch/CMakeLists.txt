@@ -1,5 +1,5 @@
 add_executable(Launch Private/Main.cpp Private/ApplicationModule.h Private/ApplicationModule.cpp)
-target_link_libraries(Launch PRIVATE Quest::Core)
+target_link_libraries(Launch PRIVATE Quest::Core Quest::Platform)
 target_compile_definitions(Launch PRIVATE QUEST_DEFAULT_APPLICATION="${QUEST_APPLICATION}")
 
 if (QUEST_STATIC_MODULES)

@@ -3,7 +3,12 @@
 
 #include "ApplicationModule.h"
 
+#include <Quest/Platform/Window.h>
+
 #include <string_view>
+#include <chrono>
+#include <memory>
+#include <thread>
 
 static Quest::LogCategory LogLaunch{"Launch"};
 
@@ -26,6 +31,10 @@ int main(int argc, char** argv)
     Quest::AddLogSink(Quest::CreateConsoleSink());
     Quest::AddLogSink(Quest::CreateFileSink("Logs/Quest.log"));
 
+    const std::unique_ptr<Quest::Window> window = Quest::Window::Create({.title = "Quest Engine"});
+    if (!window)
+        return 1;
+
     ApplicationModule module(GetAppName(argc, argv));
     Quest::Application* app = module.GetApplication();
     if (!app)
@@ -34,9 +43,30 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    // Stand-in for a real main loop for now
-    for (int frame = 0; frame < 3; ++frame)
-        app->OnUpdate(1.0f / 60.0f);
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point lastTime = Clock::now();
+    Quest::WindowSize lastSize = window->GetSize();
+
+    while (!window->ShouldClose())
+    {
+        window->PollEvents();
+
+        const Quest::WindowSize size = window->GetSize();
+        if (size != lastSize)
+        {
+            QUEST_INFO(LogLaunch, "Window resized to {}x{}", size.width, size.height);
+            lastSize = size;
+        }
+
+        const Clock::time_point now = Clock::now();
+        const float deltaTime = std::chrono::duration<float>(now - lastTime).count();
+        lastTime = now;
+
+        app->OnUpdate(deltaTime);
+
+        // Nothing limits the frame rate until we draw, so don't use a whole CPU core.
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
 
     return 0;
 }
