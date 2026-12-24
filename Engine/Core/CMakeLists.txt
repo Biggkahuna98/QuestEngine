@@ -1,0 +1,1 @@
+quest_add_module(Core)

@@ -10,4 +10,9 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/Bin)
 
+option(QUEST_STATIC_MODULES "Build engine modules as static libraries" OFF)
+
+include (CMake/QuestModule.cmake)
+
+add_subdirectory(Engine/Core)
 add_subdirectory(Engine/Launch)

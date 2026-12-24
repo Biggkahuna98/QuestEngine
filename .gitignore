@@ -25,3 +25,6 @@ ThirdParty/
 .idea/
 .junie/
 Engine/Resources/ShaderCache/
+
+# Log directories with build types
+Output/Build/windows-clang-release/Bin/Logs
