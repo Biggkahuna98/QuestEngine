@@ -43,8 +43,6 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    RefTest();
-
     using Clock = std::chrono::steady_clock;
     Clock::time_point lastTime = Clock::now();
     Quest::WindowSize lastSize = window->GetSize();
