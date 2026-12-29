@@ -18,6 +18,9 @@
 *.exe
 *.out
 
+# Files
+CLAUDE.md
+
 # Directories
 .vs/
 Output/
