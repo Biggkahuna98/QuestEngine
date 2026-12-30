@@ -4,6 +4,7 @@
 #include "ApplicationModule.h"
 
 #include <Quest/Platform/Window.h>
+#include <Quest/RHI/GraphicsDevice.h>
 
 #include <string_view>
 #include <chrono>
@@ -33,6 +34,10 @@ int main(int argc, char** argv)
 
     const std::unique_ptr<Quest::Window> window = Quest::Window::Create({.title = "Quest Engine"});
     if (!window)
+        return 1;
+
+    const std::unique_ptr<Quest::GraphicsDevice> device = Quest::CreateGraphicsDevice();
+    if (!device)
         return 1;
 
     ApplicationModule module(GetAppName(argc, argv));

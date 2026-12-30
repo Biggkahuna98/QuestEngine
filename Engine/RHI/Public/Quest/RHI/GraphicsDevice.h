@@ -2,16 +2,16 @@
 
 #include <Quest/RHI/Export.h>
 
+#include <memory>
+
 namespace Quest
 {
-    class Window;
-
     class GraphicsDevice
     {
     public:
         virtual ~GraphicsDevice() = default;
     };
 
-    // Returns nullptr on failure
-    QUEST_RHI_EXPORT GraphicsDevice* CreateGraphicsDevice(Window& window);
+    // Create a Window first. Returns nullptr on failure.
+    QUEST_RHI_EXPORT std::unique_ptr<GraphicsDevice> CreateGraphicsDevice();
 }
