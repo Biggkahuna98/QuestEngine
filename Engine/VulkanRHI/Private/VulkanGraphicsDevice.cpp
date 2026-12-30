@@ -1,20 +1,33 @@
 #include "VulkanGraphicsDevice.h"
 
+#include "VulkanCommandList.h"
+#include "VulkanSwapchain.h"
+
 #include <Quest/VulkanRHI/Export.h>
 
 #include <utility>
 
 namespace Quest
 {
-    VulkanGraphicsDevice::VulkanGraphicsDevice(std::unique_ptr<VulkanContext> context)
-        : m_Context(std::move(context))
+    VulkanGraphicsDevice::VulkanGraphicsDevice(std::unique_ptr<VulkanContext> context,
+                                               std::unique_ptr<VulkanQueue> queue)
+        : m_Context(std::move(context)), m_Queue(std::move(queue))
     {
     }
 
-    VulkanGraphicsDevice::~VulkanGraphicsDevice()
+    std::unique_ptr<Swapchain> VulkanGraphicsDevice::CreateSwapchain(const Window& window)
     {
-        // The GPU may still be using what the other members are about to destroy
-        QUEST_VK_CHECK(vkDeviceWaitIdle(m_Context->device));
+        return VulkanSwapchain::Create(*m_Context, *m_Queue, window);
+    }
+
+    Ref<CommandList> VulkanGraphicsDevice::CreateCommandList()
+    {
+        return MakeRef<VulkanCommandList>(*m_Queue);
+    }
+
+    void VulkanGraphicsDevice::Submit(CommandList* commandList)
+    {
+        m_Queue->Submit(static_cast<VulkanCommandList*>(commandList)->TakeBuffer());
     }
 }
 
@@ -25,5 +38,9 @@ extern "C" QUEST_VULKANRHI_EXPORT Quest::GraphicsDevice* QuestCreateVulkanDevice
     if (!context)
         return nullptr;
 
-    return new Quest::VulkanGraphicsDevice(std::move(context));
+    std::unique_ptr<Quest::VulkanQueue> queue = Quest::VulkanQueue::Create(*context);
+    if (!queue)
+        return nullptr;
+
+    return new Quest::VulkanGraphicsDevice(std::move(context), std::move(queue));
 }

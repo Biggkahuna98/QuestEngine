@@ -1,6 +1,7 @@
 #pragma once
 
 #include "VulkanContext.h"
+#include "VulkanQueue.h"
 
 #include <Quest/RHI/GraphicsDevice.h>
 
@@ -11,10 +12,15 @@ namespace Quest
     class VulkanGraphicsDevice final : public GraphicsDevice
     {
     public:
-        explicit VulkanGraphicsDevice(std::unique_ptr<VulkanContext> context);
-        ~VulkanGraphicsDevice();
+        VulkanGraphicsDevice(std::unique_ptr<VulkanContext> context, std::unique_ptr<VulkanQueue> queue);
+
+        std::unique_ptr<Swapchain> CreateSwapchain(const Window& window) override;
+        Ref<CommandList> CreateCommandList() override;
+        void Submit(CommandList* commandList) override;
 
     private:
+        // Destroyed in reverse order, so the queue goes before the context it uses
         std::unique_ptr<VulkanContext> m_Context;
+        std::unique_ptr<VulkanQueue> m_Queue;
     };
 }

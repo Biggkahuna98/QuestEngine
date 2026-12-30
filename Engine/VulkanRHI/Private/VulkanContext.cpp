@@ -248,7 +248,7 @@ namespace Quest
         volkLoadDevice(device);
 
         vkGetDeviceQueue(device, graphicsQueueFamily, 0, &graphicsQueue);
-        
+
         return true;
     }
 }

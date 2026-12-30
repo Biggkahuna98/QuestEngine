@@ -40,6 +40,12 @@ int main(int argc, char** argv)
     if (!device)
         return 1;
 
+    const std::unique_ptr<Quest::Swapchain> swapchain = device->CreateSwapchain(*window);
+    if (!swapchain)
+        return 1;
+
+    const Quest::Ref<Quest::CommandList> commandList = device->CreateCommandList();
+
     ApplicationModule module(GetAppName(argc, argv));
     Quest::Application* app = module.GetApplication();
     if (!app)
@@ -69,8 +75,21 @@ int main(int argc, char** argv)
 
         app->OnUpdate(deltaTime);
 
-        // Nothing limits the frame rate until we draw, so don't use a whole CPU core.
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        Quest::Texture* backBuffer = swapchain->AcquireNextTexture();
+        if (!backBuffer)
+        {
+            // Nothing limits the frame rate while minimized, so don't use a whole CPU core.
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            continue;
+        }
+
+        commandList->Begin();
+        commandList->BeginRendering(backBuffer, {.r = 0.02f, .g = 0.05f, .b = 0.15f});
+        commandList->EndRendering();
+        commandList->End();
+
+        device->Submit(commandList.Get());
+        swapchain->Present();
     }
 
     return 0;
