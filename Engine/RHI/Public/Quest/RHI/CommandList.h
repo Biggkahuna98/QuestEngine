@@ -3,6 +3,8 @@
 #include <Quest/Core/Memory/Ref.h>
 #include <Quest/RHI/Texture.h>
 
+#include "Pipeline.h"
+
 namespace Quest
 {
     // Linear, not sRGB
@@ -26,5 +28,8 @@ namespace Quest
         // Clears target
         virtual void BeginRendering(Texture* target, const Color& clearColor) = 0;
         virtual void EndRendering() = 0;
+
+        virtual void SetPipeline(GraphicsPipeline* pipeline) = 0;
+        virtual void Draw(uint32_t vertexCount) = 0;
     };
 }

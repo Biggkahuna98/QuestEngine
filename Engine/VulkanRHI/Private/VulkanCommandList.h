@@ -4,6 +4,7 @@
 
 #include <Quest/RHI/CommandList.h>
 #include "VulkanTexture.h"
+#include "VulkanPipeline.h"
 
 #include <memory>
 #include <unordered_map>
@@ -21,6 +22,9 @@ namespace Quest
         //void TransitionTexture(Texture* texture, TextureState before, TextureState after) override;
         void BeginRendering(Texture* target, const Color& clearColor) override;
         void EndRendering() override;
+
+        void SetPipeline(GraphicsPipeline* pipeline) override;
+        void Draw(uint32_t vertexCount) override;
 
         // Hands over the recorded commands for submitting
         std::unique_ptr<TrackedCommandBuffer> TakeBuffer() { return std::move(m_Buffer); }

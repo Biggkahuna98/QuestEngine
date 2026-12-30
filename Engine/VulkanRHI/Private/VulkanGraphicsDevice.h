@@ -2,6 +2,9 @@
 
 #include "VulkanContext.h"
 #include "VulkanQueue.h"
+#include "VulkanSwapchain.h"
+#include "VulkanCommandList.h"
+#include "VulkanPipeline.h"
 
 #include <Quest/RHI/GraphicsDevice.h>
 
@@ -16,6 +19,8 @@ namespace Quest
 
         std::unique_ptr<Swapchain> CreateSwapchain(const Window& window) override;
         Ref<CommandList> CreateCommandList() override;
+        Ref<GraphicsPipeline> CreateGraphicsPipeline(const GraphicsPipelineDesc& desc) override;
+
         void Submit(CommandList* commandList) override;
 
     private:

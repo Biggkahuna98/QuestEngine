@@ -6,6 +6,9 @@
 #include <Quest/Platform/Window.h>
 #include <Quest/RHI/GraphicsDevice.h>
 
+#include <Quest/Core/Filesystem/File.h>
+#include <Quest/Core/Filesystem/Paths.h>
+
 #include <string_view>
 #include <chrono>
 #include <memory>
@@ -42,6 +45,17 @@ int main(int argc, char** argv)
 
     const std::unique_ptr<Quest::Swapchain> swapchain = device->CreateSwapchain(*window);
     if (!swapchain)
+        return 1;
+
+    const auto shaderCode = Quest::ReadBinaryFile(std::string(QUEST_SHADER_CACHE_DIRECTORY) + "/Triangle.spv");
+    if (!shaderCode)
+        return 1;
+
+    const Quest::Ref<Quest::GraphicsPipeline> pipeline = device->CreateGraphicsPipeline({
+        .shaderCode = *shaderCode,
+        .colorFormat = swapchain->GetFormat()
+    });
+    if (!pipeline)
         return 1;
 
     const Quest::Ref<Quest::CommandList> commandList = device->CreateCommandList();
@@ -85,6 +99,8 @@ int main(int argc, char** argv)
 
         commandList->Begin();
         commandList->BeginRendering(backBuffer, {.r = 0.02f, .g = 0.05f, .b = 0.15f});
+        commandList->SetPipeline(pipeline.Get());
+        commandList->Draw(3);
         commandList->EndRendering();
         commandList->End();
 

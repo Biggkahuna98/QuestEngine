@@ -16,6 +16,7 @@ option(ENABLE_DEVELOPER_MODE "Turn on developer checks, such as Vulkan validatio
 set(QUEST_APPLICATION Sandbox CACHE STRING "The application Launch runs by default")
 
 include (CMake/QuestModule.cmake)
+include (CMake/QuestShaders.cmake)
 
 # SDL3
 if (WIN32)

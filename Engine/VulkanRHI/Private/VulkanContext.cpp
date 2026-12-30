@@ -221,8 +221,14 @@ namespace Quest
             .pQueuePriorities = &priority,
         };
 
+        VkPhysicalDeviceVulkan11Features features11 {
+            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
+            .shaderDrawParameters = VK_TRUE, // For SV_VertexID in Slang
+        };
+
         VkPhysicalDeviceVulkan12Features features12 {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+            .pNext = &features11,
             .timelineSemaphore = VK_TRUE,
             .bufferDeviceAddress = VK_TRUE,
         };

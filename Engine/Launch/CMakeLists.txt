@@ -9,3 +9,5 @@ else()
     # Build the game whenever Launch is built
     add_dependencies(Launch ${QUEST_APPLICATION} QuestVulkanRHI)
 endif()
+
+quest_add_shaders(Launch Triangle.slang)

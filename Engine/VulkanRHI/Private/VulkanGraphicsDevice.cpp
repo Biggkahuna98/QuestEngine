@@ -1,11 +1,9 @@
 #include "VulkanGraphicsDevice.h"
 
-#include "VulkanCommandList.h"
-#include "VulkanSwapchain.h"
-
 #include <Quest/VulkanRHI/Export.h>
 
 #include <utility>
+
 
 namespace Quest
 {
@@ -23,6 +21,11 @@ namespace Quest
     Ref<CommandList> VulkanGraphicsDevice::CreateCommandList()
     {
         return MakeRef<VulkanCommandList>(*m_Queue);
+    }
+
+    Ref<GraphicsPipeline> VulkanGraphicsDevice::CreateGraphicsPipeline(const GraphicsPipelineDesc& desc)
+    {
+        return VulkanGraphicsPipeline::Create(*m_Context, desc);
     }
 
     void VulkanGraphicsDevice::Submit(CommandList* commandList)

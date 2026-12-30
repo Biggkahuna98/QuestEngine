@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RHICommon.h"
 #include <Quest/RHI/Texture.h>
 
 namespace Quest
@@ -15,5 +16,7 @@ namespace Quest
 
         // Shows the acquired texture, which must be in the Present state
         virtual void Present() = 0;
+
+        virtual Format GetFormat() const = 0;
     };
 }

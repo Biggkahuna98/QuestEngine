@@ -11,6 +11,8 @@ namespace Quest
         constexpr VkSemaphoreCreateInfo SemaphoreInfo {
             .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
         };
+
+        constexpr VkColorSpaceKHR ColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
     }
 
     std::unique_ptr<VulkanSwapchain> VulkanSwapchain::Create(const VulkanContext& context, VulkanQueue& queue,
@@ -31,6 +33,9 @@ namespace Quest
             QUEST_ERROR(LogVulkan, "{} can't present to this window", context.deviceProperties.deviceName);
             return nullptr;
         }
+
+        if (!swapchain->PickFormat())
+            return nullptr;
 
         for (Frame& frame : swapchain->m_Frames)
         {
@@ -139,14 +144,14 @@ namespace Quest
         m_Queue.WaitIdle();
         DestroyImages();
 
-        const VkSurfaceFormatKHR format = PickFormat();
+        const VkFormat format = FormatToVulkan(m_Format);
         const VkSwapchainKHR oldSwapchain = m_Swapchain;
         const VkSwapchainCreateInfoKHR swapchainInfo {
             .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
             .surface = m_Surface,
             .minImageCount = imageCount,
-            .imageFormat = format.format,
-            .imageColorSpace = format.colorSpace,
+            .imageFormat = format,
+            .imageColorSpace = ColorSpace,
             .imageExtent = extent,
             .imageArrayLayers = 1,
             .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
@@ -167,7 +172,7 @@ namespace Quest
 
         for (VkImage image : EnumerateVulkan<VkImage>(vkGetSwapchainImagesKHR, m_Context.device, m_Swapchain))
         {
-            m_Textures.push_back(MakeRef<VulkanTexture>(m_Context, image, format.format,
+            m_Textures.push_back(MakeRef<VulkanTexture>(m_Context, image, format,
                                                         TextureDesc {.width = extent.width, .height = extent.height},
                                                         TextureState::Present)
                                                         );
@@ -177,7 +182,7 @@ namespace Quest
         }
 
         QUEST_INFO(LogVulkan, "Created swapchain ({}x{}, {} images, {})", extent.width, extent.height,
-                   m_Textures.size(), string_VkFormat(format.format));
+                   m_Textures.size(), string_VkFormat(format));
 
         m_WindowSize = windowSize;
         m_NeedsRecreate = false;
@@ -194,19 +199,24 @@ namespace Quest
         m_RenderFinished.clear();
     }
 
-    VkSurfaceFormatKHR VulkanSwapchain::PickFormat() const
+    bool VulkanSwapchain::PickFormat()
     {
-        const auto formats =
+        const auto surfaceFormats =
             EnumerateVulkan<VkSurfaceFormatKHR>(vkGetPhysicalDeviceSurfaceFormatsKHR, m_Context.physicalDevice, m_Surface);
 
-        for (const VkSurfaceFormatKHR& format : formats)
+        for (const Format format : {Format::BGRA8Srgb, Format::RGBA8Srgb})
         {
-            const bool isSrgb = format.format == VK_FORMAT_B8G8R8A8_SRGB || format.format == VK_FORMAT_R8G8B8A8_SRGB;
-            if (isSrgb && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
-                return format;
+            for (const VkSurfaceFormatKHR& surfaceFormat : surfaceFormats)
+            {
+                if (surfaceFormat.format == FormatToVulkan(format) && surfaceFormat.colorSpace == ColorSpace)
+                {
+                    m_Format = format;
+                    return true;
+                }
+            }
         }
 
-        // Every surface supports at least one format
-        return formats.front();
+        QUEST_ERROR(LogVulkan, "The window doesn't support an sRGB format");
+        return false;
     }
 }

@@ -125,11 +125,29 @@ namespace Quest
             .pColorAttachments = &colorAttachment,
         };
         vkCmdBeginRendering(m_Buffer->commandBuffer, &renderingInfo);
+
+        // Vulkan's Y axis points down. The negative height flips it, so that up is positive as in D3D12.
+        const auto width = static_cast<float>(target->GetDesc().width);
+        const auto height = static_cast<float>(target->GetDesc().height);
+        const VkViewport viewport {.y = height, .width = width, .height = -height, .maxDepth = 1.0f};
+        vkCmdSetViewport(m_Buffer->commandBuffer, 0, 1, &viewport);
+        vkCmdSetScissor(m_Buffer->commandBuffer, 0, 1, &renderingInfo.renderArea);
     }
 
     void VulkanCommandList::EndRendering()
     {
         vkCmdEndRendering(m_Buffer->commandBuffer);
+    }
+
+    void VulkanCommandList::SetPipeline(GraphicsPipeline* pipeline)
+    {
+        Track(pipeline);
+        vkCmdBindPipeline(m_Buffer->commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VulkanGraphicsPipeline*>(pipeline)->GetPipeline());
+    }
+
+    void VulkanCommandList::Draw(uint32_t vertexCount)
+    {
+        vkCmdDraw(m_Buffer->commandBuffer, vertexCount, 1, 0, 0);
     }
 
     void VulkanCommandList::Track(RefCounted* resource)

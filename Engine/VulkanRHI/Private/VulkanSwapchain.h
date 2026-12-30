@@ -23,6 +23,8 @@ namespace Quest
         Texture* AcquireNextTexture() override;
         void Present() override;
 
+        Format GetFormat() const override { return m_Format;}
+
     private:
         // How many frames the CPU may work on before the GPU finishes the first
         static constexpr uint32_t MaxFramesInFlight = 2;
@@ -41,7 +43,7 @@ namespace Quest
         // Returns false if it can't be created right now, such as while minimized
         bool Recreate();
         void DestroyImages();
-        VkSurfaceFormatKHR PickFormat() const;
+        bool PickFormat();
 
         const VulkanContext& m_Context;
         VulkanQueue& m_Queue;
@@ -49,6 +51,7 @@ namespace Quest
 
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
+        Format m_Format = Format::Unknown;
         WindowSize m_WindowSize;
         bool m_NeedsRecreate = true;
 

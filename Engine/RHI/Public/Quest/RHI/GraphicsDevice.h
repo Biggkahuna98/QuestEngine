@@ -4,6 +4,7 @@
 #include <Quest/RHI/CommandList.h>
 #include <Quest/RHI/Export.h>
 #include <Quest/RHI/Swapchain.h>
+#include <Quest/RHI/Pipeline.h>
 
 #include <memory>
 
@@ -20,6 +21,9 @@ namespace Quest
         virtual std::unique_ptr<Swapchain> CreateSwapchain(const Window& window) = 0;
 
         virtual Ref<CommandList> CreateCommandList() = 0;
+
+        // Slow, so create pipelines while loading. Returns nullptr on failure.
+        virtual Ref<GraphicsPipeline> CreateGraphicsPipeline(const GraphicsPipelineDesc& desc) = 0;
 
         // Sends a recorded command list to the GPU. You can Begin it again right away.
         virtual void Submit(CommandList* commandList) = 0;
