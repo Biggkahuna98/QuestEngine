@@ -20,7 +20,7 @@ include (CMake/QuestShaders.cmake)
 
 # SDL3
 if (WIN32)
-    set(SDL3_DIR ${CMAKE_SOURCE_DIR}/ThirdParty/Engine/SDL3-3.4.8/cmake)
+    set(SDL3_DIR ${CMAKE_SOURCE_DIR}/ThirdParty/Engine/SDL3/cmake)
 endif()
 find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
 
