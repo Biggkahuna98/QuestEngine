@@ -19,6 +19,7 @@ namespace Quest
         VulkanPipeline& operator=(const VulkanPipeline&) = delete;
 
         bool CreateLayout(const BindingTypes& bindingTypes);
+        void SetDebugName(const std::string& name) const;
 
         const VulkanContext& context;
         VkPipelineBindPoint bindPoint;

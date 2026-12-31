@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 
 namespace Quest
 {
@@ -37,6 +38,8 @@ namespace Quest
 
     struct GraphicsPipelineDesc
     {
+        std::string debugName;
+
         // A compiled shader file with both entry points. Not used after the pipeline is created.
         std::span<const std::byte> shaderCode;
         const char* vertexEntry = "VertexMain";
@@ -58,6 +61,7 @@ namespace Quest
 
     struct ComputePipelineDesc
     {
+        std::string debugName;
         std::span<const std::byte> shaderCode;
         const char* entry = "ComputeMain";
         BindingTypes bindings;

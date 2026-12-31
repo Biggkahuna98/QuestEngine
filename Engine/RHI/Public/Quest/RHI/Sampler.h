@@ -2,6 +2,8 @@
 
 #include <Quest/Core/Memory/Ref.h>
 
+#include <string>
+
 namespace Quest
 {
     enum class Filter
@@ -19,6 +21,7 @@ namespace Quest
 
     struct SamplerDesc
     {
+        std::string debugName;
         Filter filter = Filter::Linear;
         AddressMode addressMode = AddressMode::Repeat;
     };

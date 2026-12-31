@@ -5,6 +5,7 @@
 #include <Quest/RHI/RHICommon.h>
 
 #include <cstdint>
+#include <string>
 
 namespace Quest
 {
@@ -19,6 +20,7 @@ namespace Quest
 
     struct BufferDesc
     {
+        std::string debugName;
         uint64_t size = 0; // In bytes
         BufferUsage usage{};
     };

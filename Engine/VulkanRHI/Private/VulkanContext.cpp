@@ -283,4 +283,19 @@ namespace Quest
 
         return QUEST_VK_CHECK(vmaCreateAllocator(&allocatorInfo, &allocator));
     }
+
+    void VulkanContext::SetObjectName(VkObjectType type, uint64_t handle, const std::string& name) const
+    {
+        // The function is null when the debug utils extension is off, as in Shipping
+        if (!vkSetDebugUtilsObjectNameEXT || name.empty())
+            return;
+
+        const VkDebugUtilsObjectNameInfoEXT nameInfo {
+            .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT,
+            .objectType = type,
+            .objectHandle = handle,
+            .pObjectName = name.c_str(),
+        };
+        QUEST_VK_CHECK(vkSetDebugUtilsObjectNameEXT(device, &nameInfo));
+    }
 }

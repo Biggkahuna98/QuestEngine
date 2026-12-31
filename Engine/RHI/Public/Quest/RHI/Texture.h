@@ -5,6 +5,7 @@
 #include <Quest/RHI/RHICommon.h>
 
 #include <cstdint>
+#include <string>
 
 namespace Quest
 {
@@ -20,6 +21,7 @@ namespace Quest
 
     struct TextureDesc
     {
+        std::string debugName;
         uint32_t width = 0;
         uint32_t height = 0;
         uint32_t mipLevels = 1; // Only sampled textures can have more than one

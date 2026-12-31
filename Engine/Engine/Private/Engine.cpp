@@ -96,6 +96,7 @@ namespace Quest
             return false;
 
         m_QuadPipeline = m_Device->CreateGraphicsPipeline({
+            .debugName = "Quads",
             .shaderCode = *quadShader,
             .bindings = {BindingType::StructuredBuffer, BindingType::Texture, BindingType::Texture,
                          BindingType::Sampler},
@@ -107,6 +108,7 @@ namespace Quest
             .colorFormats = {m_Swapchain->GetFormat()},
         });
         m_PatternPipeline = m_Device->CreateComputePipeline({
+            .debugName = "Pattern",
             .shaderCode = *patternShader,
             .bindings = {BindingType::RWTexture},
         });
@@ -123,23 +125,28 @@ namespace Quest
             {{0.0f, 0.0f}, 1.0f},
             {{0.9f, 0.0f}, 0.5f},
         };
-        m_QuadVertices = m_Device->CreateBuffer({.size = sizeof(vertices), .usage = BufferUsage::Vertex},
-                                                std::as_bytes(std::span(vertices)));
-        m_QuadIndices = m_Device->CreateBuffer({.size = sizeof(indices), .usage = BufferUsage::Index},
-                                               std::as_bytes(std::span(indices)));
-        m_QuadInstances = m_Device->CreateBuffer({.size = sizeof(instances), .usage = BufferUsage::Storage},
-                                                 std::as_bytes(std::span(instances)));
+        m_QuadVertices = m_Device->CreateBuffer(
+            {.debugName = "Quad Vertices", .size = sizeof(vertices), .usage = BufferUsage::Vertex},
+            std::as_bytes(std::span(vertices)));
+        m_QuadIndices = m_Device->CreateBuffer(
+            {.debugName = "Quad Indices", .size = sizeof(indices), .usage = BufferUsage::Index},
+            std::as_bytes(std::span(indices)));
+        m_QuadInstances = m_Device->CreateBuffer(
+            {.debugName = "Quad Instances", .size = sizeof(instances), .usage = BufferUsage::Storage},
+            std::as_bytes(std::span(instances)));
 
         constexpr uint32_t checkerPixels[] = {0xFFFFFFFF, 0xFF404040, 0xFF404040, 0xFFFFFFFF};
-        m_Checker = m_Device->CreateTexture({.width = 2, .height = 2, .format = Format::RGBA8Srgb},
-                                            std::as_bytes(std::span(checkerPixels)));
+        m_Checker = m_Device->CreateTexture(
+            {.debugName = "Checker", .width = 2, .height = 2, .format = Format::RGBA8Srgb},
+            std::as_bytes(std::span(checkerPixels)));
         m_Pattern = m_Device->CreateTexture({
+            .debugName = "Pattern",
             .width = PatternSize,
             .height = PatternSize,
             .format = Format::RGBA8Unorm,
             .usage = TextureUsage::Sampled | TextureUsage::Storage,
         });
-        m_Sampler = m_Device->CreateSampler({});
+        m_Sampler = m_Device->CreateSampler({.debugName = "Linear Repeat"});
 
         return m_QuadPipeline && m_PatternPipeline && m_QuadVertices && m_QuadIndices && m_QuadInstances &&
                m_Checker && m_Pattern && m_Sampler;

@@ -30,7 +30,7 @@ namespace Quest
 
     Ref<VulkanBuffer> VulkanBuffer::CreateStaging(const VulkanContext& context, std::span<const std::byte> data)
     {
-        Ref<VulkanBuffer> buffer(new VulkanBuffer(context, {.size = data.size()}));
+        Ref<VulkanBuffer> buffer(new VulkanBuffer(context, {.debugName = "Staging", .size = data.size()}));
         if (!buffer->Allocate(VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT))
             return nullptr;
 
@@ -59,6 +59,11 @@ namespace Quest
             .usage = VMA_MEMORY_USAGE_AUTO
         };
 
-        return QUEST_VK_CHECK(vmaCreateBuffer(m_Context.allocator, &bufferInfo, &allocInfo, &m_Buffer, &m_Allocation, nullptr));
+        if (!QUEST_VK_CHECK(vmaCreateBuffer(m_Context.allocator, &bufferInfo, &allocInfo, &m_Buffer, &m_Allocation, nullptr)))
+            return false;
+
+        m_Context.SetDebugName(VK_OBJECT_TYPE_BUFFER, m_Buffer, m_Desc.debugName);
+        vmaSetAllocationName(m_Context.allocator, m_Allocation, m_Desc.debugName.c_str());
+        return true;
     }
 }

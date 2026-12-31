@@ -3,6 +3,7 @@
 #include <Quest/Platform/Vulkan.h>
 
 #include <algorithm>
+#include <format>
 #include <utility>
 
 namespace Quest
@@ -38,10 +39,12 @@ namespace Quest
         if (!swapchain->PickFormat())
             return nullptr;
 
-        for (Frame& frame : swapchain->m_Frames)
+        for (size_t i = 0; i < swapchain->m_Frames.size(); i++)
         {
-            if (!QUEST_VK_CHECK(vkCreateSemaphore(context.device, &SemaphoreInfo, nullptr, &frame.imageAcquired)))
+            VkSemaphore& semaphore = swapchain->m_Frames[i].imageAcquired;
+            if (!QUEST_VK_CHECK(vkCreateSemaphore(context.device, &SemaphoreInfo, nullptr, &semaphore)))
                 return nullptr;
+            context.SetDebugName(VK_OBJECT_TYPE_SEMAPHORE, semaphore, std::format("Image Acquired {}", i));
         }
 
         // The first AcquireNextTexture creates the VkSwapchainKHR
@@ -172,7 +175,9 @@ namespace Quest
 
         for (VkImage image : EnumerateVulkan<VkImage>(vkGetSwapchainImagesKHR, m_Context.device, m_Swapchain))
         {
+            const size_t index = m_Textures.size();
             const TextureDesc desc {
+                .debugName = std::format("Back Buffer {}", index),
                 .width = extent.width,
                 .height = extent.height,
                 .format = m_Format,
@@ -184,7 +189,8 @@ namespace Quest
             m_Textures.push_back(std::move(texture));
 
             VkSemaphore& semaphore = m_RenderFinished.emplace_back(VK_NULL_HANDLE);
-            QUEST_VK_CHECK(vkCreateSemaphore(m_Context.device, &SemaphoreInfo, nullptr, &semaphore));
+            if (QUEST_VK_CHECK(vkCreateSemaphore(m_Context.device, &SemaphoreInfo, nullptr, &semaphore)))
+                m_Context.SetDebugName(VK_OBJECT_TYPE_SEMAPHORE, semaphore, std::format("Render Finished {}", index));
         }
 
         QUEST_INFO(LogVulkan, "Created swapchain ({}x{}, {} images, {})", extent.width, extent.height,

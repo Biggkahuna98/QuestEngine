@@ -79,6 +79,7 @@ namespace Quest
         if (!QUEST_VK_CHECK(vmaCreateImage(context.allocator, &imageInfo, &allocationInfo, &texture->m_Image,
                                            &texture->m_Allocation, nullptr)))
             return nullptr;
+        vmaSetAllocationName(context.allocator, texture->m_Allocation, desc.debugName.c_str());
 
         if (!texture->CreateView())
             return nullptr;
@@ -116,6 +117,11 @@ namespace Quest
                 .layerCount = VK_REMAINING_ARRAY_LAYERS,
             },
         };
-        return QUEST_VK_CHECK(vkCreateImageView(m_Context.device, &viewInfo, nullptr, &m_View));
+        if (!QUEST_VK_CHECK(vkCreateImageView(m_Context.device, &viewInfo, nullptr, &m_View)))
+            return false;
+
+        m_Context.SetDebugName(VK_OBJECT_TYPE_IMAGE, m_Image, m_Desc.debugName);
+        m_Context.SetDebugName(VK_OBJECT_TYPE_IMAGE_VIEW, m_View, m_Desc.debugName);
+        return true;
     }
 }

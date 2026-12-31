@@ -20,10 +20,10 @@ namespace Quest
 
         // Makes a new buffer if the old one is too small. The GPU may still be using the old one,
         // but the command list that used it keeps it alive.
-        bool Reserve(GraphicsDevice& device, Ref<Buffer>& buffer, uint64_t size, BufferUsage usage)
+        bool Reserve(GraphicsDevice& device, Ref<Buffer>& buffer, const char* name, uint64_t size, BufferUsage usage)
         {
             if (!buffer || buffer->GetDesc().size < size)
-                buffer = device.CreateBuffer({.size = size + size / 2, .usage = usage});
+                buffer = device.CreateBuffer({.debugName = name, .size = size + size / 2, .usage = usage});
             return static_cast<bool>(buffer);
         }
     }
@@ -137,6 +137,7 @@ namespace Quest
 
         static_assert(sizeof(ImDrawIdx) == 2, "Render uses IndexFormat::Uint16");
         m_Pipeline = m_Device.CreateGraphicsPipeline({
+            .debugName = "ImGui",
             .shaderCode = *shader,
             .bindings = {BindingType::Texture, BindingType::Sampler},
             .vertexBuffers = {{.stride = sizeof(ImDrawVert)}},
@@ -148,7 +149,7 @@ namespace Quest
             .colorFormats = {targetFormat},
             .blendMode = BlendMode::Alpha,
         });
-        m_Sampler = m_Device.CreateSampler({.addressMode = AddressMode::ClampToEdge});
+        m_Sampler = m_Device.CreateSampler({.debugName = "ImGui", .addressMode = AddressMode::ClampToEdge});
 
         ImFontAtlas& fonts = *ImGui::GetIO().Fonts;
         unsigned char* pixels = nullptr;
@@ -158,6 +159,7 @@ namespace Quest
 
         const size_t size = static_cast<size_t>(width) * static_cast<size_t>(height) * 4;
         m_FontTexture = m_Device.CreateTexture({
+            .debugName = "ImGui Font",
             .width = static_cast<uint32_t>(width),
             .height = static_cast<uint32_t>(height),
             .format = Format::RGBA8Unorm,
@@ -179,8 +181,8 @@ namespace Quest
 
         const auto vertices = std::as_bytes(std::span(m_Vertices));
         const auto indices = std::as_bytes(std::span(m_Indices));
-        if (!Reserve(m_Device, m_VertexBuffer, vertices.size(), BufferUsage::Vertex) ||
-            !Reserve(m_Device, m_IndexBuffer, indices.size(), BufferUsage::Index))
+        if (!Reserve(m_Device, m_VertexBuffer, "ImGui Vertices", vertices.size(), BufferUsage::Vertex) ||
+            !Reserve(m_Device, m_IndexBuffer, "ImGui Indices", indices.size(), BufferUsage::Index))
             return false;
 
         commandList.UploadBuffer(m_VertexBuffer.Get(), vertices);

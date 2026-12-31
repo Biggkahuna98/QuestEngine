@@ -20,6 +20,7 @@ namespace Quest
         if (!QUEST_VK_CHECK(vkCreateSemaphore(context.device, &semaphoreInfo, nullptr, &queue->m_Timeline)))
             return nullptr;
 
+        context.SetDebugName(VK_OBJECT_TYPE_SEMAPHORE, queue->m_Timeline, "Submission Timeline");
         return queue;
     }
 

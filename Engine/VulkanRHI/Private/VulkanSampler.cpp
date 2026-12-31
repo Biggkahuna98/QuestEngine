@@ -24,6 +24,8 @@ namespace Quest
         };
         if (!QUEST_VK_CHECK(vkCreateSampler(context.device, &samplerInfo, nullptr, &sampler->m_Sampler)))
             return nullptr;
+
+        context.SetDebugName(VK_OBJECT_TYPE_SAMPLER, sampler->m_Sampler, desc.debugName);
         return sampler;
     }
 

@@ -3,7 +3,9 @@
 #include "VulkanCommon.h"
 #include <vk_mem_alloc.h>
 
+#include <cstdint>
 #include <memory>
+#include <string>
 
 namespace Quest
 {
@@ -15,6 +17,13 @@ namespace Quest
 
         VulkanContext(const VulkanContext&) = delete;
         VulkanContext& operator=(const VulkanContext&) = delete;
+
+        // Shows up in validation messages and in tools like RenderDoc
+        template <typename Handle>
+        void SetDebugName(VkObjectType type, Handle handle, const std::string& name) const
+        {
+            SetObjectName(type, reinterpret_cast<uint64_t>(handle), name);
+        }
 
         VkInstance instance = VK_NULL_HANDLE;
         VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
@@ -32,5 +41,7 @@ namespace Quest
         bool PickPhysicalDevice();
         bool CreateDevice();
         bool CreateAllocator();
+
+        void SetObjectName(VkObjectType type, uint64_t handle, const std::string& name) const;
     };
 }

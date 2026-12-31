@@ -81,6 +81,13 @@ namespace Quest
         return QUEST_VK_CHECK(vkCreatePipelineLayout(context.device, &layoutInfo, nullptr, &layout));
     }
 
+    void VulkanPipeline::SetDebugName(const std::string& name) const
+    {
+        context.SetDebugName(VK_OBJECT_TYPE_PIPELINE, pipeline, name);
+        context.SetDebugName(VK_OBJECT_TYPE_PIPELINE_LAYOUT, layout, name);
+        context.SetDebugName(VK_OBJECT_TYPE_DESCRIPTOR_SET_LAYOUT, setLayout, name);
+    }
+
     Ref<VulkanGraphicsPipeline> VulkanGraphicsPipeline::Create(const VulkanContext& context,
                                                                const GraphicsPipelineDesc& desc)
     {
@@ -240,6 +247,8 @@ namespace Quest
 
         if (!created)
             return nullptr;
+
+        pipeline->m_Pipeline.SetDebugName(desc.debugName);
         return pipeline;
     }
 
@@ -270,6 +279,8 @@ namespace Quest
 
         if (!created)
             return nullptr;
+
+        pipeline->m_Pipeline.SetDebugName(desc.debugName);
         return pipeline;
     }
 }
