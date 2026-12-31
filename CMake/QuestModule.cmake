@@ -53,7 +53,7 @@ function(quest_add_application NAME)
     endif()
 
     target_include_directories(${NAME} PRIVATE Private)
-    target_link_libraries(${NAME} PRIVATE Quest::Core ${ARG_DEPENDENCIES})
+    target_link_libraries(${NAME} PRIVATE Quest::Engine ${ARG_DEPENDENCIES})
 
     set_target_properties(${NAME} PROPERTIES
         PREFIX ""
