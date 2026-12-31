@@ -87,13 +87,15 @@ namespace Quest
         std::unique_ptr<VulkanContext> context(new VulkanContext());
 
         // If any of these fail, the context destructor cleans up the rest
-        if (!context->CreateInstance() || !context->PickPhysicalDevice() || !context->CreateDevice())
+        if (!context->CreateInstance() || !context->PickPhysicalDevice() || !context->CreateDevice() || !context->CreateAllocator())
             return nullptr;
         return context;
     }
 
     VulkanContext::~VulkanContext()
     {
+        if (allocator)
+            vmaDestroyAllocator(allocator);
         if (device)
             vkDestroyDevice(device, nullptr);
         if (debugMessenger)
@@ -229,19 +231,26 @@ namespace Quest
         VkPhysicalDeviceVulkan12Features features12 {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
             .pNext = &features11,
+            .scalarBlockLayout = VK_TRUE,
             .timelineSemaphore = VK_TRUE,
             .bufferDeviceAddress = VK_TRUE,
         };
-        const VkPhysicalDeviceVulkan13Features features13 {
+        VkPhysicalDeviceVulkan13Features features13 {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
             .pNext = &features12,
             .synchronization2 = VK_TRUE,
             .dynamicRendering = VK_TRUE,
         };
 
+        VkPhysicalDeviceVulkan14Features features14 {
+            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
+            .pNext = &features13,
+            .pushDescriptor = VK_TRUE
+        };
+
         const VkDeviceCreateInfo deviceInfo {
             .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-            .pNext = &features13,
+            .pNext = &features14,
             .queueCreateInfoCount = 1,
             .pQueueCreateInfos = &queueInfo,
             .enabledExtensionCount = static_cast<uint32_t>(std::size(DeviceExtensions)),
@@ -256,5 +265,22 @@ namespace Quest
         vkGetDeviceQueue(device, graphicsQueueFamily, 0, &graphicsQueue);
 
         return true;
+    }
+
+    bool VulkanContext::CreateAllocator()
+    {
+        VmaAllocatorCreateInfo allocatorInfo {
+            .physicalDevice = physicalDevice,
+            .device = device,
+            .instance = instance,
+            .vulkanApiVersion = VulkanAPIVersion
+        };
+
+        VmaVulkanFunctions functions;
+        if (!QUEST_VK_CHECK(vmaImportVulkanFunctionsFromVolk(&allocatorInfo, &functions)))
+            return false;
+        allocatorInfo.pVulkanFunctions = &functions;
+
+        return QUEST_VK_CHECK(vmaCreateAllocator(&allocatorInfo, &allocator));
     }
 }

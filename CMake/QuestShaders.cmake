@@ -20,7 +20,7 @@ function(quest_add_shaders TARGET)
         add_custom_command(
                 OUTPUT ${output}
                 COMMAND ${CMAKE_COMMAND} -E make_directory ${QUEST_SHADER_CACHE_DIRECTORY}
-                COMMAND ${SLANGC_EXECUTABLE} ${source} -target spirv -fvk-use-entrypoint-name -depfile ${depfile} -o ${output}
+                COMMAND ${SLANGC_EXECUTABLE} ${source} -target spirv -fvk-use-entrypoint-name -fvk-use-scalar-layout -depfile ${depfile} -o ${output}
                 DEPENDS ${source}
                 DEPFILE ${depfile} # Also rebuild when an included file changes
                 COMMENT "Compiling ${name}.slang"

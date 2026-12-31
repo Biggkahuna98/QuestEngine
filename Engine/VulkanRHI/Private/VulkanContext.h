@@ -1,6 +1,7 @@
 #pragma once
 
 #include "VulkanCommon.h"
+#include <vk_mem_alloc.h>
 
 #include <memory>
 
@@ -22,6 +23,7 @@ namespace Quest
         VkDevice device = VK_NULL_HANDLE;
         VkQueue graphicsQueue = VK_NULL_HANDLE;
         uint32_t graphicsQueueFamily = 0;
+        VmaAllocator allocator = VK_NULL_HANDLE;
 
     private:
         VulkanContext() = default;
@@ -29,5 +31,6 @@ namespace Quest
         bool CreateInstance();
         bool PickPhysicalDevice();
         bool CreateDevice();
+        bool CreateAllocator();
     };
 }

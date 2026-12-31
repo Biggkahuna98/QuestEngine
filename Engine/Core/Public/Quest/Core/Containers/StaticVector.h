@@ -26,24 +26,24 @@ namespace Quest
 
         T& operator[](uint32_t index)
         {
-            QUEST_ASSERT(index < max_elements);
+            QUEST_ASSERT(index < m_CurrentSize);
             return m_Data[index];
         }
         const T& operator[](uint32_t index) const
         {
-            QUEST_ASSERT(index < max_elements);
+            QUEST_ASSERT(index < m_CurrentSize);
             return m_Data[index];
         }
 
         T& at(uint32_t index)
         {
-            QUEST_ASSERT(index < max_elements);
+            QUEST_ASSERT(index < m_CurrentSize);
             return m_Data[index];
         }
 
         const T& at(uint32_t index) const
         {
-            QUEST_ASSERT(index < max_elements);
+            QUEST_ASSERT(index < m_CurrentSize);
             return m_Data[index];
         }
 
@@ -108,7 +108,7 @@ namespace Quest
 
         ArrayType& GetUnderlyingArray() { return m_Data; }
     private:
-        ArrayType m_Data;
+        ArrayType m_Data{};
         uint32_t m_CurrentSize = 0;
     };
 }
