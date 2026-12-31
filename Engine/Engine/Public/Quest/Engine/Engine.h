@@ -11,6 +11,7 @@
 namespace Quest
 {
     class Application;
+    class ImGuiLayer;
 
     // Owns the window and everything needed to draw to it
     class QUEST_ENGINE_EXPORT Engine
@@ -28,7 +29,7 @@ namespace Quest
     private:
         using Clock = std::chrono::steady_clock;
 
-        Engine() = default;
+        Engine();
 
         bool CreateScene();
         void Render();
@@ -38,6 +39,7 @@ namespace Quest
         std::unique_ptr<GraphicsDevice> m_Device;
         std::unique_ptr<Swapchain> m_Swapchain;
         Ref<CommandList> m_CommandList;
+        std::unique_ptr<ImGuiLayer> m_ImGui;
 
         // Moves to a renderer later
         Ref<GraphicsPipeline> m_QuadPipeline;

@@ -1,6 +1,8 @@
 #include <Quest/Engine/Application.h>
 #include <Quest/Core/Log/Log.h>
 
+#include <imgui.h>
+
 static Quest::LogCategory LogSandbox{"Sandbox"};
 
 class SandboxApplication final : public Quest::Application
@@ -9,6 +11,7 @@ public:
     void OnLoad() override { QUEST_INFO(LogSandbox, "Loaded"); }
     void OnUpdate(float deltaTime) override
     {
+        ImGui::ShowDemoWindow();
         ++m_Frames;
         m_Elapsed += deltaTime;
         if (m_Elapsed >= 1.0f)

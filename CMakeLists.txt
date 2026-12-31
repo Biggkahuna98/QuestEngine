@@ -28,6 +28,7 @@ find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
 find_package(Vulkan REQUIRED)
 
 add_subdirectory(Engine/Core)
+add_subdirectory(Engine/ImGui)
 add_subdirectory(Engine/Platform)
 add_subdirectory(Engine/RHI)
 add_subdirectory(Engine/VulkanRHI)

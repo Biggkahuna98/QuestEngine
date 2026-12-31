@@ -1,6 +1,10 @@
 quest_add_module(Platform
     PUBLIC_DEPENDENCIES Quest::Core
-    PRIVATE_DEPENDENCIES SDL3::SDL3-shared
+    PRIVATE_DEPENDENCIES SDL3::SDL3-shared Quest::ImGui
+)
+
+target_sources(QuestPlatform PRIVATE
+        ${CMAKE_SOURCE_DIR}/ThirdParty/Engine/imgui/backends/imgui_impl_sdl3.cpp
 )
 
 if (WIN32)

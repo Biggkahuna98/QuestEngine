@@ -3,6 +3,7 @@
 #include <Quest/Core/Filesystem/File.h>
 #include <Quest/Core/Log/Log.h>
 #include <Quest/Engine/Application.h>
+#include "ImGuiLayer.h"
 
 #include <thread>
 
@@ -48,12 +49,17 @@ namespace Quest
 
         engine->m_CommandList = engine->m_Device->CreateCommandList();
 
+        engine->m_ImGui = ImGuiLayer::Create(*engine->m_Window, *engine->m_Device, engine->m_Swapchain->GetFormat());
+        if (!engine->m_ImGui)
+            return nullptr;
+
         if (!engine->CreateScene())
             return nullptr;
 
         return engine;
     }
 
+    Engine::Engine() = default;
     Engine::~Engine() = default;
 
     bool Engine::Tick(Application& app)
@@ -74,7 +80,9 @@ namespace Quest
         m_LastTime = now;
         m_Time += deltaTime;
 
+        m_ImGui->BeginFrame();
         app.OnUpdate(deltaTime);
+        m_ImGui->EndFrame();
         Render();
 
         return true;
@@ -172,6 +180,7 @@ namespace Quest
             .instanceCount = QuadCount,
         });
         m_CommandList->EndRendering();
+        m_ImGui->Render(*m_CommandList, backBuffer);
         m_CommandList->End();
 
         m_Device->Submit(m_CommandList.Get());

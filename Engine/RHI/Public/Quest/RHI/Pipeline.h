@@ -28,6 +28,13 @@ namespace Quest
         uint32_t buffer = 0; // Index into vertexBuffers
     };
 
+    // How new colors combine with what's already in the target
+    enum class BlendMode
+    {
+        Opaque, // Replace it
+        Alpha,  // Mix by the new color's alpha
+    };
+
     struct GraphicsPipelineDesc
     {
         // A compiled shader file with both entry points. Not used after the pipeline is created.
@@ -44,6 +51,7 @@ namespace Quest
 
         // Must match the textures you render to
         StaticVector<Format, MaxColorTargets> colorFormats;
+        BlendMode blendMode = BlendMode::Opaque; // Used for every color target
         Format depthFormat = Format::Unknown; // Unknown turns off the depth test
         bool depthWrite = true;
     };

@@ -7,6 +7,8 @@
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_events.h>
 
+#include <backends/imgui_impl_sdl3.h>
+
 namespace Quest
 {
     std::unique_ptr<Window> Window::Create(const WindowCreateInfo& info)
@@ -37,6 +39,9 @@ namespace Quest
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
+            if (ImGui::GetCurrentContext())
+                ImGui_ImplSDL3_ProcessEvent(&event);
+
             if (event.type == SDL_EVENT_QUIT)
                 m_ShouldClose = true;
 
