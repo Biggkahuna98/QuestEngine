@@ -1,13 +1,33 @@
 #pragma once
 
+#include <Quest/Core/Containers/StaticVector.h>
 #include <Quest/Core/Memory/Ref.h>
+#include <Quest/RHI/ShaderBindings.h>
 #include <Quest/RHI/RHICommon.h>
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 
 namespace Quest
 {
+    inline constexpr uint32_t MaxVertexBuffers = 4;
+    inline constexpr uint32_t MaxVertexAttributes = 8;
+    inline constexpr uint32_t MaxColorTargets = 8;
+
+    struct VertexBufferLayout
+    {
+        uint32_t stride = 0; // Bytes from one element to the next
+        bool perInstance = false; // Move to the next element per instance, instead of per vertex
+    };
+
+    struct VertexAttribute
+    {
+        Format format = Format::Unknown;
+        uint32_t offset = 0;
+        uint32_t buffer = 0; // Index into vertexBuffers
+    };
+
     struct GraphicsPipelineDesc
     {
         // A compiled shader file with both entry points. Not used after the pipeline is created.
@@ -15,12 +35,33 @@ namespace Quest
         const char* vertexEntry = "VertexMain";
         const char* fragmentEntry = "FragmentMain";
 
-        // Must match the texture you render to
-        Format colorFormat = Format::Unknown;
+        // In the order the shader declares them
+        BindingTypes bindings;
+
+        // Attributes are in the order of the vertex shader's inputs
+        StaticVector<VertexBufferLayout, MaxVertexBuffers> vertexBuffers;
+        StaticVector<VertexAttribute, MaxVertexAttributes> vertexAttributes;
+
+        // Must match the textures you render to
+        StaticVector<Format, MaxColorTargets> colorFormats;
+        Format depthFormat = Format::Unknown; // Unknown turns off the depth test
+        bool depthWrite = true;
+    };
+
+    struct ComputePipelineDesc
+    {
+        std::span<const std::byte> shaderCode;
+        const char* entry = "ComputeMain";
+        BindingTypes bindings;
     };
 
     // The shaders and fixed settings for a draw call
     class GraphicsPipeline : public RefCounted
+    {
+    };
+
+    // The shader for a dispatch
+    class ComputePipeline : public RefCounted
     {
     };
 }

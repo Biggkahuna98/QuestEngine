@@ -10,6 +10,25 @@ namespace Quest
 {
     static LogCategory LogEngine{"Engine"};
 
+    namespace
+    {
+        struct QuadVertex
+        {
+            float position[2];
+            float uv[2];
+        };
+
+        // Matches Instance in Quads.slang
+        struct QuadInstance
+        {
+            float offset[2];
+            float scale;
+        };
+
+        constexpr uint32_t QuadCount = 3;
+        constexpr uint32_t PatternSize = 256;
+    }
+
     std::unique_ptr<Engine> Engine::Create()
     {
         std::unique_ptr<Engine> engine(new Engine());
@@ -29,7 +48,7 @@ namespace Quest
 
         engine->m_CommandList = engine->m_Device->CreateCommandList();
 
-        if (!engine->CreatePipeline())
+        if (!engine->CreateScene())
             return nullptr;
 
         return engine;
@@ -53,6 +72,7 @@ namespace Quest
         const Clock::time_point now = Clock::now();
         const float deltaTime = m_LastTime ? std::chrono::duration<float>(now - *m_LastTime).count() : 0.0f;
         m_LastTime = now;
+        m_Time += deltaTime;
 
         app.OnUpdate(deltaTime);
         Render();
@@ -60,17 +80,61 @@ namespace Quest
         return true;
     }
 
-    bool Engine::CreatePipeline()
+    bool Engine::CreateScene()
     {
-        const auto shaderCode = ReadBinaryFile(QUEST_SHADER_CACHE_DIRECTORY "/Triangle.spv");
-        if (!shaderCode)
+        const auto quadShader = ReadBinaryFile(QUEST_SHADER_CACHE_DIRECTORY "/Quads.spv");
+        const auto patternShader = ReadBinaryFile(QUEST_SHADER_CACHE_DIRECTORY "/Pattern.spv");
+        if (!quadShader || !patternShader)
             return false;
 
-        m_Pipeline = m_Device->CreateGraphicsPipeline({
-            .shaderCode = *shaderCode,
-            .colorFormat = m_Swapchain->GetFormat(),
+        m_QuadPipeline = m_Device->CreateGraphicsPipeline({
+            .shaderCode = *quadShader,
+            .bindings = {BindingType::StructuredBuffer, BindingType::Texture, BindingType::Texture,
+                         BindingType::Sampler},
+            .vertexBuffers = {{.stride = sizeof(QuadVertex)}},
+            .vertexAttributes = {
+                {.format = Format::RG32Float, .offset = offsetof(QuadVertex, position)},
+                {.format = Format::RG32Float, .offset = offsetof(QuadVertex, uv)},
+            },
+            .colorFormats = {m_Swapchain->GetFormat()},
         });
-        return static_cast<bool>(m_Pipeline);
+        m_PatternPipeline = m_Device->CreateComputePipeline({
+            .shaderCode = *patternShader,
+            .bindings = {BindingType::RWTexture},
+        });
+
+        constexpr QuadVertex vertices[] = {
+            {{-0.5f, -0.5f}, {0.0f, 1.0f}},
+            {{0.5f, -0.5f}, {1.0f, 1.0f}},
+            {{0.5f, 0.5f}, {1.0f, 0.0f}},
+            {{-0.5f, 0.5f}, {0.0f, 0.0f}},
+        };
+        constexpr uint16_t indices[] = {0, 1, 2, 2, 3, 0};
+        constexpr QuadInstance instances[QuadCount] = {
+            {{-0.9f, 0.0f}, 0.5f},
+            {{0.0f, 0.0f}, 1.0f},
+            {{0.9f, 0.0f}, 0.5f},
+        };
+        m_QuadVertices = m_Device->CreateBuffer({.size = sizeof(vertices), .usage = BufferUsage::Vertex},
+                                                std::as_bytes(std::span(vertices)));
+        m_QuadIndices = m_Device->CreateBuffer({.size = sizeof(indices), .usage = BufferUsage::Index},
+                                               std::as_bytes(std::span(indices)));
+        m_QuadInstances = m_Device->CreateBuffer({.size = sizeof(instances), .usage = BufferUsage::Storage},
+                                                 std::as_bytes(std::span(instances)));
+
+        constexpr uint32_t checkerPixels[] = {0xFFFFFFFF, 0xFF404040, 0xFF404040, 0xFFFFFFFF};
+        m_Checker = m_Device->CreateTexture({.width = 2, .height = 2, .format = Format::RGBA8Srgb},
+                                            std::as_bytes(std::span(checkerPixels)));
+        m_Pattern = m_Device->CreateTexture({
+            .width = PatternSize,
+            .height = PatternSize,
+            .format = Format::RGBA8Unorm,
+            .usage = TextureUsage::Sampled | TextureUsage::Storage,
+        });
+        m_Sampler = m_Device->CreateSampler({});
+
+        return m_QuadPipeline && m_PatternPipeline && m_QuadVertices && m_QuadIndices && m_QuadInstances &&
+               m_Checker && m_Pattern && m_Sampler;
     }
 
     void Engine::Render()
@@ -84,9 +148,29 @@ namespace Quest
         }
 
         m_CommandList->Begin();
-        m_CommandList->BeginRendering(backBuffer, {.r = 0.02f, .g = 0.05f, .b = 0.15f});
-        m_CommandList->SetPipeline(m_Pipeline.Get());
-        m_CommandList->Draw(3);
+
+        m_CommandList->Dispatch({
+            .pipeline = m_PatternPipeline.Get(),
+            .bindings = {m_Pattern.Get()},
+            .constants = m_Time,
+            .groupCountX = PatternSize / 8,
+            .groupCountY = PatternSize / 8,
+        });
+
+        const TextureDesc& target = backBuffer->GetDesc();
+        m_CommandList->BeginRendering({
+            .colorTargets = {{.texture = backBuffer, .clearColor = {.r = 0.02f, .g = 0.05f, .b = 0.15f}}},
+        });
+        m_CommandList->Draw({
+            .pipeline = m_QuadPipeline.Get(),
+            .vertexBuffers = {m_QuadVertices.Get()},
+            .bindings = {m_QuadInstances.Get(), m_Pattern.Get(), m_Checker.Get(), m_Sampler.Get()},
+            .constants = static_cast<float>(target.width) / static_cast<float>(target.height),
+            .indexBuffer = m_QuadIndices.Get(),
+            .indexFormat = IndexFormat::Uint16,
+            .count = 6,
+            .instanceCount = QuadCount,
+        });
         m_CommandList->EndRendering();
         m_CommandList->End();
 

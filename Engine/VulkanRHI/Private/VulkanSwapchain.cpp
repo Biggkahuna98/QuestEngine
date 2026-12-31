@@ -3,6 +3,7 @@
 #include <Quest/Platform/Vulkan.h>
 
 #include <algorithm>
+#include <utility>
 
 namespace Quest
 {
@@ -164,18 +165,23 @@ namespace Quest
         };
 
         m_Swapchain = VK_NULL_HANDLE;
-        const bool created =
-            QUEST_VK_CHECK(vkCreateSwapchainKHR(m_Context.device, &swapchainInfo, nullptr, &m_Swapchain));
+        const bool created = QUEST_VK_CHECK(vkCreateSwapchainKHR(m_Context.device, &swapchainInfo, nullptr, &m_Swapchain));
         vkDestroySwapchainKHR(m_Context.device, oldSwapchain, nullptr);
         if (!created)
             return false;
 
         for (VkImage image : EnumerateVulkan<VkImage>(vkGetSwapchainImagesKHR, m_Context.device, m_Swapchain))
         {
-            m_Textures.push_back(MakeRef<VulkanTexture>(m_Context, image, format,
-                                                        TextureDesc {.width = extent.width, .height = extent.height},
-                                                        TextureState::Present)
-                                                        );
+            const TextureDesc desc {
+                .width = extent.width,
+                .height = extent.height,
+                .format = m_Format,
+                .usage = TextureUsage::RenderTarget,
+            };
+            Ref<VulkanTexture> texture = VulkanTexture::Wrap(m_Context, desc, image, TextureState::Present);
+            if (!texture)
+                return false;
+            m_Textures.push_back(std::move(texture));
 
             VkSemaphore& semaphore = m_RenderFinished.emplace_back(VK_NULL_HANDLE);
             QUEST_VK_CHECK(vkCreateSemaphore(m_Context.device, &SemaphoreInfo, nullptr, &semaphore));

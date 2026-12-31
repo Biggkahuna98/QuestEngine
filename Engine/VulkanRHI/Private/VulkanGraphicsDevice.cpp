@@ -20,12 +20,53 @@ namespace Quest
 
     Ref<CommandList> VulkanGraphicsDevice::CreateCommandList()
     {
-        return MakeRef<VulkanCommandList>(*m_Queue);
+        return MakeRef<VulkanCommandList>(*m_Context, *m_Queue);
+    }
+
+    Ref<Buffer> VulkanGraphicsDevice::CreateBuffer(const BufferDesc& desc, std::span<const std::byte> initialData)
+    {
+        Ref<VulkanBuffer> buffer = VulkanBuffer::CreateVulkanBuffer(*m_Context, desc);
+        if (buffer && !initialData.empty())
+        {
+            const Ref<CommandList> commandList = CreateCommandList();
+            commandList->Begin();
+            commandList->UploadBuffer(buffer.Get(), initialData);
+            commandList->End();
+            Submit(commandList.Get());
+        }
+        return buffer;
+    }
+
+    Ref<Texture> VulkanGraphicsDevice::CreateTexture(const TextureDesc& desc, std::span<const std::byte> initialData)
+    {
+        Ref<VulkanTexture> texture = VulkanTexture::Create(*m_Context, desc);
+        if (texture)
+        {
+            // Needed even without data, to move the texture to its resting state
+            const Ref<VulkanCommandList> commandList = MakeRef<VulkanCommandList>(*m_Context, *m_Queue);
+            commandList->Begin();
+            commandList->InitializeTexture(texture.Get());
+            if (!initialData.empty())
+                commandList->UploadTexture(texture.Get(), initialData, 0);
+            commandList->End();
+            Submit(commandList.Get());
+        }
+        return texture;
+    }
+
+    Ref<Sampler> VulkanGraphicsDevice::CreateSampler(const SamplerDesc& desc)
+    {
+        return VulkanSampler::Create(*m_Context, desc);
     }
 
     Ref<GraphicsPipeline> VulkanGraphicsDevice::CreateGraphicsPipeline(const GraphicsPipelineDesc& desc)
     {
         return VulkanGraphicsPipeline::Create(*m_Context, desc);
+    }
+
+    Ref<ComputePipeline> VulkanGraphicsDevice::CreateComputePipeline(const ComputePipelineDesc& desc)
+    {
+        return VulkanComputePipeline::Create(*m_Context, desc);
     }
 
     void VulkanGraphicsDevice::Submit(CommandList* commandList)

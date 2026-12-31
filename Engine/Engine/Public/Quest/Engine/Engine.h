@@ -25,13 +25,12 @@ namespace Quest
 
         // Runs one frame. Returns false once the user closes the window.
         bool Tick(Application& app);
-
     private:
         using Clock = std::chrono::steady_clock;
 
         Engine() = default;
 
-        bool CreatePipeline();
+        bool CreateScene();
         void Render();
 
         // Destroyed in reverse order, so the device outlives everything it created
@@ -39,9 +38,19 @@ namespace Quest
         std::unique_ptr<GraphicsDevice> m_Device;
         std::unique_ptr<Swapchain> m_Swapchain;
         Ref<CommandList> m_CommandList;
-        Ref<GraphicsPipeline> m_Pipeline; // Moves to a renderer later
+
+        // Moves to a renderer later
+        Ref<GraphicsPipeline> m_QuadPipeline;
+        Ref<ComputePipeline> m_PatternPipeline;
+        Ref<Buffer> m_QuadVertices;
+        Ref<Buffer> m_QuadIndices;
+        Ref<Buffer> m_QuadInstances;
+        Ref<Texture> m_Checker;
+        Ref<Texture> m_Pattern;
+        Ref<Sampler> m_Sampler;
 
         WindowSize m_WindowSize;
         std::optional<Clock::time_point> m_LastTime; // Empty until the first frame
+        float m_Time = 0.0f; // Seconds since the first frame
     };
 }
